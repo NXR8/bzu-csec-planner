@@ -150,7 +150,29 @@ details.more[open] summary::before{transform:rotate(90deg)}
 .empty{padding:22px;text-align:center;color:var(--muted);font-size:13.5px}
 aside.panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:none}
 aside.panel::-webkit-scrollbar{display:none}
-@media (max-width:960px){ aside.panel{position:static;max-height:none} }
+#openTaken{display:none}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(8,13,17,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:55}
+.drawer-backdrop.show{opacity:1;pointer-events:auto}
+.drawer-close{display:none}
+@media (max-width:960px){
+  aside.panel{
+    position:fixed; top:0; bottom:0; right:0; width:min(88vw,400px);
+    z-index:60; border-radius:0; max-height:none; height:100%;
+    transform:translateX(105%); transition:transform .25s ease; box-shadow:-10px 0 30px rgba(0,0,0,.25);
+  }
+  aside.panel.drawer-open{transform:translateX(0)}
+  .drawer-close{display:inline-flex;flex:none}
+  #openTaken{
+    display:inline-flex;align-items:center;gap:7px;position:fixed;bottom:14px;inset-inline-start:14px;z-index:40;
+    background:var(--accent);color:var(--bg);border:0;border-radius:999px;padding:9px 15px;
+    font-size:13px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.3);cursor:pointer;
+  }
+  #openTaken #fabCount{
+    background:rgba(255,255,255,.25);border-radius:999px;min-width:20px;height:20px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;padding:0 5px;
+  }
+  body.drawer-lock{overflow:hidden}
+}
 aside .panel-head{padding-bottom:6px}
 .taken-tools{padding:8px 16px;display:flex;gap:8px;flex-wrap:wrap}
 .mini-btn{
@@ -265,10 +287,15 @@ footer p{margin:0}
   </section>
 
   <!-- ============ المساقات المنجزة ============ -->
-  <aside class="panel">
+  <aside class="panel" id="takenPanel">
     <div class="panel-head">
-      <h2>مساقات أنهيتها بنجاح</h2>
-      <p>علّم المساقات التي نجحت فيها فقط. يُحفظ اختيارك تلقائيًا على جهازك.</p>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div>
+          <h2>مساقات أنهيتها بنجاح</h2>
+          <p>علّم المساقات التي نجحت فيها فقط. يُحفظ اختيارك تلقائيًا على جهازك.</p>
+        </div>
+        <button class="mini-btn drawer-close" id="closeTaken" aria-label="إغلاق">✕</button>
+      </div>
     </div>
     <div class="taken-tools">
       <label class="search" style="flex:1 1 150px;padding:4px 8px">
@@ -281,6 +308,9 @@ footer p{margin:0}
   </aside>
 
 </main>
+
+<button id="openTaken" type="button">مساقات أنهيتها <span id="fabCount">0</span></button>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
 
 <footer>
   <p>بيانات غير رسمية من دليل الخطة الدراسية لبرنامج أمن المعلومات في ريتاج.
@@ -570,6 +600,8 @@ function updateStats(ctx){
 function renderTaken(){
   const q = norm($("#searchTaken").value);
   const html = [];
+  const fab = $("#fabCount");
+  if (fab) fab.textContent = takenSet.size;
 
   const prevEl = $("#takenSections");
   const hadRender = prevEl.childElementCount > 0;
@@ -654,6 +686,25 @@ $("#clearAll").addEventListener("click", () => {
   btn.classList.remove("danger");
   takenSet.clear(); state.taken = []; state.specials = {}; save(); renderAll();
 });
+/* درج "مساقات أنهيتها" على الهاتف */
+const mqMobile = window.matchMedia("(max-width: 960px)");
+const takenPanelEl = $("#takenPanel");
+function openDrawer(){
+  if (!mqMobile.matches) return;
+  takenPanelEl.classList.add("drawer-open");
+  $("#drawerBackdrop").classList.add("show");
+  document.body.classList.add("drawer-lock");
+}
+function closeDrawer(){
+  takenPanelEl.classList.remove("drawer-open");
+  $("#drawerBackdrop").classList.remove("show");
+  document.body.classList.remove("drawer-lock");
+}
+$("#openTaken").addEventListener("click", openDrawer);
+$("#closeTaken").addEventListener("click", closeDrawer);
+$("#drawerBackdrop").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+if (mqMobile.addEventListener) mqMobile.addEventListener("change", e => { if (!e.matches) closeDrawer(); });
 $("#takenSections").addEventListener("change", e => {
   const t = e.target;
   if (t.matches("input[data-entity]")) {
