@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مخطط التسجيل · أمن المعلومات · بيرزيت</title>
+<style>
+:root{
+  --bg:#f6f7f8; --card:#fff; --ink:#1c2733; --muted:#6b7785;
+  --line:#dde3e8; --accent:#1d6a73;
+  --green:#177245; --green-bg:#eef7f1;
+  --amber:#9a5b13; --amber-bg:#fbf4e8;
+  --slate:#5b6675; --slate-bg:#f0f2f4;
+  --hover:#f5f7f8;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#11171c; --card:#1a2228; --ink:#e4eaee; --muted:#94a2ad;
+  --line:#2b3740; --accent:#5cb3bc;
+  --green:#69c493; --green-bg:#1b2e25;
+  --amber:#d8a45c; --amber-bg:#322818;
+  --slate:#a9b5bf; --slate-bg:#232c33;
+  --hover:#222c33;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Tahoma","Noto Sans Arabic",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.65;
+}
+header.top{
+  background:var(--card); border-bottom:1px solid var(--line);
+  padding:14px 20px;
+}
+.top-inner{max-width:1150px;margin:0 auto;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top-inner h1{font-size:20px;margin:0;font-weight:700}
+.top-inner p{margin:0;color:var(--muted);font-size:13.5px}
+.top-actions{margin-inline-start:auto;display:flex;gap:6px;align-items:center}
+.top-actions .mini-btn{height:28px;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn{
+  width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:50%;font-weight:700;font-family:Georgia,serif;
+}
+dialog.about-dlg{
+  border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);
+  padding:0;max-width:400px;width:calc(100% - 40px);
+}
+dialog.about-dlg::backdrop{background:rgba(8,13,17,.45)}
+.dlg-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px;border-bottom:1px solid var(--line);
+}
+.dlg-head h3{margin:0;font-size:15px}
+.dlg-body{padding:14px 16px;font-size:13.5px}
+.dlg-body p{margin:0 0 12px;color:var(--muted);line-height:1.7}
+.dlg-meta{margin:0 0 12px;padding:0;list-style:none;border:1px solid var(--line);border-radius:6px}
+.dlg-meta li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:12.8px}
+.dlg-meta li:last-child{border-bottom:0}
+.dlg-meta li span:first-child{color:var(--muted)}
+a.gh{
+  display:inline-flex;align-items:center;gap:6px;
+  color:var(--accent);text-decoration:none;font-weight:600;font-size:13px;
+}
+a.gh:hover{text-decoration:underline}
+a.gh svg{width:16px;height:16px;fill:currentColor;flex:none}
+.layout{
+  max-width:1150px;margin:20px auto 30px;padding:0 20px;
+  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);
+  gap:16px;align-items:start;
+}
+@media (max-width:960px){ .layout{grid-template-columns:1fr} }
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+}
+.panel-head{padding:14px 16px 0}
+.panel-head h2{margin:0;font-size:16px}
+.panel-head p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.stats{
+  display:flex;gap:0;margin:12px 16px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden;
+}
+.stat{flex:1;padding:8px 10px;border-inline-start:1px solid var(--line)}
+.stat:first-child{border-inline-start:0}
+.stat .n{font-size:18px;font-weight:700;line-height:1.2}
+.stat .l{font-size:11px;color:var(--muted);line-height:1.35}
+.stat.green .n{color:var(--green)}
+.stat.amber .n{color:var(--amber)}
+.progress{margin:10px 16px 0;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.progress > div{height:100%;background:var(--accent);width:0;transition:width .3s}
+.toolbar{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.search-row{display:flex;gap:8px;flex-wrap:wrap}
+.search{
+  flex:1;min-width:180px;display:flex;align-items:center;gap:6px;
+  background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px;
+}
+.search svg{width:14px;height:14px;color:var(--muted);flex:none}
+.search input{border:0;background:transparent;outline:none;width:100%;font:inherit}
+select.flt{
+  background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;outline:none;font:inherit;
+}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 11px;
+  cursor:pointer;font-size:12.5px;color:var(--ink);
+}
+.chip .cnt{font-size:12px;font-weight:700;margin-inline-start:3px}
+.chip.active{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.list{padding:0 16px 14px;display:flex;flex-direction:column}
+.course{
+  padding:11px 4px;border-bottom:1px solid var(--line);
+}
+.course:last-child{border-bottom:0}
+.course-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.code{
+  font-weight:700;font-size:13.5px;letter-spacing:.2px;display:inline-block;
+  margin-inline-end:8px;color:var(--ink);
+}
+.course-title .name{font-weight:600}
+.course-side{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hours{font-size:12px;color:var(--muted);white-space:nowrap}
+.badge{font-size:12px;font-weight:600;white-space:nowrap}
+.b-available{color:var(--green)}
+.b-blocked{color:var(--amber)}
+.b-taken{color:var(--slate)}
+.b-notneeded{color:var(--slate)}
+.course.notneeded{opacity:.75}
+.course-sub{margin-top:3px;font-size:12.8px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.group-chip{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.group-chip::after{content:"·";margin-inline-start:8px;color:var(--line)}
+.prereq-line .ok{color:var(--green);font-weight:600}
+.prereq-line .no{color:var(--muted)}
+.prereq-line .sep{opacity:.5;margin:0 3px}
+details.more{margin-top:5px}
+details.more summary{
+  cursor:pointer;font-size:12.5px;color:var(--accent);user-select:none;
+  list-style:none;display:inline-flex;align-items:center;gap:5px;
+}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"▸";transition:.15s;display:inline-block}
+details.more[open] summary::before{transform:rotate(90deg)}
+.pgroups{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.pgroup{border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12.6px}
+.pgroup .gtag{font-weight:700;font-size:12px;margin-inline-end:6px}
+.pgroup.ok .gtag{color:var(--green)}
+.pgroup.no .gtag{color:var(--amber)}
+.pitem{margin-inline-end:6px;white-space:nowrap}
+.pitem.y{color:var(--green)}
+.pitem.n{color:var(--muted)}
+.pitem .mini{font-size:11px;opacity:.75}
+.or{color:var(--muted);font-size:11.5px}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:13.5px}
+aside.panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:none}
+aside.panel::-webkit-scrollbar{display:none}
+@media (max-width:960px){ aside.panel{position:static;max-height:none} }
+aside .panel-head{padding-bottom:6px}
+.taken-tools{padding:8px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.mini-btn{
+  border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 10px;
+  font-size:12.5px;cursor:pointer;color:var(--slate);font:inherit;
+}
+.mini-btn:hover{background:var(--hover)}
+.mini-btn.danger{color:#b3261e;border-color:#b3261e}
+:root[data-theme="dark"] .mini-btn.danger{color:#f28b82;border-color:#f28b82}
+.sections{padding:0 10px 12px}
+details.sec{border-bottom:1px solid var(--line)}
+details.sec:last-child{border-bottom:0}
+details.sec summary{
+  cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;
+  padding:8px 6px;font-weight:600;font-size:13.5px;user-select:none;
+}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary .arrow{transition:.15s;color:var(--muted);font-size:11px;margin-inline-start:6px}
+details.sec[open] summary .arrow{transform:rotate(90deg)}
+details.sec summary .hrs{color:var(--muted);font-weight:400;font-size:12px;white-space:nowrap}
+details.sec summary .hrs.done{color:var(--green);font-weight:600}
+details.sec .items{padding:0 6px 8px;display:flex;flex-direction:column;gap:1px}
+label.item{
+  display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:5px;cursor:pointer;
+  font-size:13px;
+}
+label.item:hover{background:var(--hover)}
+label.item input{accent-color:var(--accent);width:14px;height:14px;flex:none;cursor:pointer}
+label.item .ic{font-weight:600;font-size:12.5px;direction:ltr;white-space:nowrap}
+label.item .in{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--slate);font-size:12.5px}
+label.item .hh{font-size:11px;color:var(--muted);white-space:nowrap}
+.cond-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;font-size:12.7px}
+.cond-row .st{font-size:11.5px;white-space:nowrap}
+.cond-row .st.y{color:var(--green)}
+.cond-row .st.n{color:var(--muted)}
+.cond-row label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:11.5px;color:var(--muted)}
+footer{max-width:1150px;margin:0 auto 26px;padding:0 20px;color:var(--muted);font-size:12px}
+footer p{margin:0}
+
+/* ---------- mobile ---------- */
+@media (max-width:700px){
+  header.top{padding:12px 14px}
+  .top-inner h1{font-size:18px}
+  .top-inner p{font-size:12.5px}
+  .layout{padding:0 12px;margin-top:14px;gap:12px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);margin:10px 12px 0}
+  .stat{border-inline-start:1px solid var(--line);border-top:1px solid var(--line)}
+  .stat:nth-child(1),.stat:nth-child(2){border-top:0}
+  .stat:nth-child(odd){border-inline-start:0}
+  .stat:last-child{grid-column:1 / -1;border-inline-start:0}
+  .panel-head{padding:12px 12px 0}
+  .progress{margin:10px 12px 0}
+  .toolbar{padding:10px 12px}
+  .list{padding:0 12px 12px}
+  .taken-tools{padding:8px 12px}
+  .sections{padding:0 6px 10px}
+  .chip{padding:3px 9px;font-size:12px}
+  .pitem{white-space:normal}
+  .pgroup{overflow-wrap:anywhere}
+  .course-side{gap:6px}
+  details.sec summary{font-size:13px}
+  .badge{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <h1>مخطط التسجيل</h1>
+    <p>أمن المعلومات · جامعة بيرزيت</p>
+    <div class="top-actions">
+      <button class="mini-btn" id="themeToggle" title="تبديل الوضع الغامق">الوضع الغامق</button>
+      <button class="mini-btn icon-btn" id="aboutBtn" title="حول الموقع" aria-label="حول الموقع">i</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ============ النتائج ============ -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>المساقات وشروطها</h2>
+      <p>حالة كل مساق في الخطة حسب ما أنهيته من مساقات.</p>
+    </div>
+    <div class="stats">
+      <div class="stat green"><div class="n" id="stAvail">0</div><div class="l">متاح الآن بناءً على الخطة</div></div>
+      <div class="stat amber"><div class="n" id="stBlocked">0</div><div class="l">متوقف على متطلب</div></div>
+      <div class="stat"><div class="n" id="stNotNeeded">0</div><div class="l">لا تحتاجها</div></div>
+      <div class="stat"><div class="n" id="stTaken">0</div><div class="l">أنجزتها</div></div>
+      <div class="stat"><div class="n" id="stHours">0</div><div class="l">ساعة مكتسبة</div></div>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="toolbar">
+      <div class="search-row">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="search" type="search" placeholder="ابحث برمز المساق أو اسمه…">
+        </label>
+        <select id="groupFilter" class="flt"></select>
+      </div>
+      <div class="chips" id="filterChips">
+        <button class="chip" data-filter="all">الكل <span class="cnt"></span></button>
+        <button class="chip active" data-filter="available">متاح الآن <span class="cnt"></span></button>
+        <button class="chip" data-filter="blocked">متوقف <span class="cnt"></span></button>
+        <button class="chip" data-filter="notneeded">لا تحتاجها <span class="cnt"></span></button>
+        <button class="chip" data-filter="taken">أنجزتها <span class="cnt"></span></button>
+      </div>
+    </div>
+    <div class="list" id="courseList"></div>
+  </section>
+
+  <!-- ============ المساقات المنجزة ============ -->
+  <aside class="panel">
+    <div class="panel-head">
+      <h2>مساقات أنهيتها بنجاح</h2>
+      <p>علّم المساقات التي نجحت فيها فقط. يُحفظ اختيارك تلقائيًا على جهازك.</p>
+    </div>
+    <div class="taken-tools">
+      <label class="search" style="flex:1 1 150px;padding:4px 8px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="searchTaken" type="search" placeholder="ابحث…">
+      </label>
+      <button class="mini-btn" id="clearAll">مسح الحفظ</button>
+    </div>
+    <div class="sections" id="takenSections"></div>
+  </aside>
+
+</main>
+
+<footer>
+  <p>بيانات غير رسمية من دليل الخطة الدراسية لبرنامج أمن المعلومات في ريتاج.
+  المتطلبات قد تتغير — اعتمد دائمًا على ريتاج ومرشدك الأكاديمي عند التسجيل.
+  شروط الساعات المعتمدة تُحسب من مجموع ساعات المساقات المعلّمة، والساعة المفقودة من الدليل تُستخرج من رمز المساق (الخانة الثانية من الرقم).</p>
+</footer>
+
+<dialog class="about-dlg" id="aboutDialog">
+  <div class="dlg-head">
+    <h3>حول الموقع</h3>
+    <button class="mini-btn" id="aboutClose" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="dlg-body">
+    <p>مخطط تسجيل غير رسمي لطلاب أمن المعلومات في جامعة بيرزيت: يعرض مساقات الخطة ومتطلباتها، ويحسب ما يمكنك تنزيله بناءً على المساقات التي أنهيتها.</p>
+    <ul class="dlg-meta">
+      <li><span>البرنامج</span><span>بكالوريوس أمن المعلومات</span></li>
+      <li><span>تاريخ الخطة / تحديث البيانات</span><span id="metaUpdated"></span></li>
+      <li><span>المصدر</span><span>دليل الخطة الدراسية — ريتاج</span></li>
+    </ul>
+    <a class="gh" href="https://github.com/NXR8" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub — NXR8
+    </a>
+  </div>
+</dialog>
+
+<script>
+const DATA = {"program":"بكالوريوس أمن المعلومات","planId":"6745","university":"جامعة بيرزيت","updated":"2026-12-22","groups":[{"name":"متطلبات جامعة","courses":["ARAB135","ARAB136"],"required":6},{"name":"متطلبات جامعة إختيارية","courses":["ENGC1000","ENGC1400","ENGC2305","ENGC2400","ENGC2401","ENGL233"],"required":7},{"name":"متطلبات جامعة إختيارية","courses":["CULS331","CULS332","CULS333"],"required":6},{"name":"متطلبات كلية","courses":["COMP1310","COMP1331","COMP233","ENEE2307","MATH1322","MATH1412"],"required":19},{"name":"متطلبات تخصص","courses":["COMP2311","COMP242","COMP311","COMP3330","COMP3340","COMP336","COMP431","COMP433","CSEC1310","CSEC1320","CSEC2320","CSEC2350","CSEC3300","CSEC3310","CSEC3340","CSEC3350","CSEC4200","CSEC4300","CSEC4310","CSEC4320","ENCS2340","ENCS3320","ENCS4130"],"required":65},{"name":"إختياري تخصص","courses":["CSEC3360","CSEC4330","CSEC4340","CSEC4350","CSEC4360","CSEC4370","CSEC4380","CSEC4390","CSEC4391","CSEC4399"],"required":15},{"name":"مساقات حرة","courses":[],"required":7}],"planCourses":[{"code":"ARAB135","name":"مهارات اللغة العربية 1","courseId":"5005"},{"code":"ARAB136","name":"مهارات اللغة العربية 2","courseId":"5006"},{"code":"ENGC1000","name":"لغة انجليزية مستوى استدراكي / مكثف","courseId":"17925"},{"code":"ENGC1400","name":"لغة انجليزية مستوى متوسط مكثف 1","courseId":"17926"},{"code":"ENGC2305","name":"الكتابة العملية باللغة الانجليزية","courseId":"17417"},{"code":"ENGC2400","name":"لغة انجليزية مستوى متوسط مكثف 2","courseId":"17927"},{"code":"ENGC2401","name":"لغة انجليزية مستوى متقدم / مكثف","courseId":"17928"},{"code":"ENGL233","name":"الكتابة 1","courseId":"3833"},{"code":"CULS331","name":"الحضارة الاوروبية الحديثه والمعاصره","courseId":"5002"},{"code":"CULS332","name":"الفكر العربي الحديث والمعاصر","courseId":"6115"},{"code":"CULS333","name":"فلسطين: الهوية والقضية","courseId":"15544"},{"code":"COMP1310","name":"مقدمه في الحاسوب وأخلاقيات الحوسبة","courseId":"22691"},{"code":"COMP1331","name":"الحاسوب والبرمجة","courseId":"22693"},{"code":"COMP233","name":"الرياضيات المنفصلة","courseId":"3342"},{"code":"ENEE2307","name":"الاحتمالات والإحصاء الهندسي","courseId":"14406"},{"code":"MATH1322","name":"التفاضل والتكامل 2","courseId":"26349"},{"code":"MATH1412","name":"التفاضل والتكامل 1","courseId":"26329"},{"code":"COMP2311","name":"البرمجة الشيئية","courseId":"22696"},{"code":"COMP242","name":"بنية المعلومات","courseId":"14618"},{"code":"COMP311","name":"مختبر نظام تشغيل لينوكس","courseId":"14620"},{"code":"COMP3330","name":"إدارة قواعد البيانات","courseId":"22698"},{"code":"COMP3340","name":"تطبيقات وتقنيات الويب","courseId":"22699"},{"code":"COMP336","name":"تحليل الخوارزميات","courseId":"3913"},{"code":"COMP431","name":"نظم التشغيل","courseId":"3920"},{"code":"COMP433","name":"الهندسة البرمجية","courseId":"5107"},{"code":"CSEC1310","name":"مقدمه في الأمن السيبراني وأخلاقيات المهنة","courseId":"23688"},{"code":"CSEC1320","name":"التثبت من الهوية والتحكم في الوصول","courseId":"23689"},{"code":"CSEC2320","name":"الرياضيات للأمن السيبراني","courseId":"23690"},{"code":"CSEC2350","name":"التشفير","courseId":"23691"},{"code":"CSEC3300","name":"التدريب العملي","courseId":"23692"},{"code":"CSEC3310","name":"أمن الشبكة","courseId":"23693"},{"code":"CSEC3340","name":"إدارة المخاطر الأمنية","courseId":"23694"},{"code":"CSEC3350","name":"أمن نظم التشغيل","courseId":"23695"},{"code":"CSEC4200","name":"مقدمة مشروع التخرج","courseId":"23708"},{"code":"CSEC4300","name":"مشروع التخرج","courseId":"23709"},{"code":"CSEC4310","name":"هندسة البرمجيات الآمنة","courseId":"23697"},{"code":"CSEC4320","name":"القرصنة الأخلاقية","courseId":"23698"},{"code":"ENCS2340","name":"أنظمة رقمية","courseId":"20724"},{"code":"ENCS3320","name":"شبكات الحاسوب","courseId":"20728"},{"code":"ENCS4130","name":"مختبر شبكات الحاسوب","courseId":"20762"},{"code":"CSEC3360","name":"أمن قواعد البيانات","courseId":"23696"},{"code":"CSEC4330","name":"أمن الويب","courseId":"23699"},{"code":"CSEC4340","name":"أنظمة كشف التسلل والاختراق","courseId":"23700"},{"code":"CSEC4350","name":"التحليل الجنائي الرقمي","courseId":"23701"},{"code":"CSEC4360","name":"أمن الهاتف المحمول","courseId":"23702"},{"code":"CSEC4370","name":"الجرائم الالكترونية والقوانين","courseId":"23703"},{"code":"CSEC4380","name":"الخصوصية وإخفاء الهوية","courseId":"23704"},{"code":"CSEC4390","name":"الأنظمة الموزعة الآمنة","courseId":"23705"},{"code":"CSEC4391","name":"أمن الأجهزة","courseId":"23706"},{"code":"CSEC4399","name":"موضوع خاص","courseId":"23707"}],"hours":{"COMP1310":{"name":"مقدمه في الحاسوب وأخلاقيات الحوسبة","h":3},"CSEC1310":{"name":"مقدمه في الأمن السيبراني وأخلاقيات المهنة","h":3},"ENGC1400":{"name":"لغة انجليزية مستوى متوسط مكثف 1","h":4},"MATH1411":{"name":"التفاضل والتكامل 1","h":4},"COMP1331":{"name":"الحاسوب والبرمجة","h":3},"COMP233":{"name":"الرياضيات المنفصلة","h":3},"CSEC1320":{"name":"التثبت من الهوية والتحكم في الوصول","h":3},"ENGC2400":{"name":"لغة انجليزية مستوى متوسط مكثف 2","h":4},"MATH1321":{"name":"التفاضل والتكامل 2","h":3},"ARAB135":{"name":"مهارات اللغة العربية 1","h":3},"COMP2311":{"name":"البرمجة الشيئية","h":3},"COMP311":{"name":"مختبر نظام تشغيل لينوكس","h":1},"CSEC2320":{"name":"الرياضيات للأمن السيبراني","h":3},"ENCS2340":{"name":"أنظمة رقمية","h":3},"ENCS3320":{"name":"شبكات الحاسوب","h":3},"ARAB136":{"name":"مهارات اللغة العربية 2","h":3},"COMP242":{"name":"بنية المعلومات","h":4},"CSEC2350":{"name":"التشفير","h":3},"ENCS4130":{"name":"مختبر شبكات الحاسوب","h":1},"ENEE2307":{"name":"الاحتمالات والإحصاء الهندسي","h":3},"COMP3330":{"name":"إدارة قواعد البيانات","h":3},"COMP336":{"name":"تحليل الخوارزميات","h":3},"COMP431":{"name":"نظم التشغيل","h":3},"CSEC3310":{"name":"أمن الشبكة","h":3},"CSEC3340":{"name":"إدارة المخاطر الأمنية","h":3},"COMP3340":{"name":"تطبيقات وتقنيات الويب","h":3},"COMP433":{"name":"الهندسة البرمجية","h":3},"CSEC3350":{"name":"أمن نظم التشغيل","h":3},"CSEC3300":{"name":"التدريب العملي","h":3},"CSEC4200":{"name":"مقدمة مشروع التخرج","h":2},"CSEC4310":{"name":"هندسة البرمجيات الآمنة","h":3},"CSEC4300":{"name":"مشروع التخرج","h":3},"CSEC4320":{"name":"القرصنة الأخلاقية","h":3},"ENGC1000":{"name":"لغة انجليزية مستوى استدراكي / مكثف","h":0},"ENGC2305":{"name":"الكتابة العملية باللغة الانجليزية","h":3},"ENGC2401":{"name":"لغة انجليزية مستوى متقدم / مكثف","h":4},"ENGL233":{"name":"الكتابة 1","h":3},"CULS331":{"name":"الحضارة الاوروبية الحديثه والمعاصره","h":3},"CULS332":{"name":"الفكر العربي الحديث والمعاصر","h":3},"CULS333":{"name":"فلسطين: الهوية والقضية","h":3},"MATH1322":{"name":"التفاضل والتكامل 2","h":3},"MATH1412":{"name":"التفاضل والتكامل 1","h":4},"CSEC3360":{"name":"أمن قواعد البيانات","h":3},"CSEC4330":{"name":"أمن الويب","h":3},"CSEC4340":{"name":"أنظمة كشف التسلل والاختراق","h":3},"CSEC4350":{"name":"التحليل الجنائي الرقمي","h":3},"CSEC4360":{"name":"أمن الهاتف المحمول","h":3},"CSEC4370":{"name":"الجرائم الالكترونية والقوانين","h":3},"CSEC4380":{"name":"الخصوصية وإخفاء الهوية","h":3},"CSEC4390":{"name":"الأنظمة الموزعة الآمنة","h":3},"CSEC4391":{"name":"أمن الأجهزة","h":3},"CSEC4399":{"name":"موضوع خاص","h":3}},"prereqs":{"ARAB136":[["ARAB135"],["ARSK1310"]],"ENGC2305":[["ENGC2204"],["ENGC2401"]],"COMP3340":[["COMP333"],["COMP3330"],["COMP3334"]],"MATH1412":[],"ENGC1000":[],"COMP1310":[],"MATH1322":[["MATH1412"],["MATH1310"]],"ENEE2307":[["MATH132"],["MATH1321"],["MATH1322"]],"COMP433":[["COMP333"],["COMP3330"],["COMP3334"]],"COMP2311":[["COMP1331"]],"CULS333":[["30 ساعات معتمدة"]],"ENGC1400":[["ENGC1000"],["ENGC1002"]],"COMP336":[["COMP232"],["ENCS331"],["COMP2321"],["COMP242"],["COMP2421"]],"COMP233":[["MATH132"],["MATH141"],["MATH1411"],["MATH1412"],["MATH1310"]],"ARAB135":[],"ENGL233":[["ENGC231"],["ENGC2401"],["ENGC2204"]],"CULS332":[["30 ساعات معتمدة"]],"CULS331":[["30 ساعات معتمدة"]],"COMP3330":[["COMP242"],["COMP2421"],["COMP2321"]],"COMP1331":[["COMP1310"],["COMP132"],["COMP230"],["COMP131"]],"COMP242":[["COMP231"],["COMP2311"],["COMP2310"]],"COMP311":[["COMP242"],["COMP2321"],["COMP132"],["COMP133"],["COMP142"],["COMP230"],["COMP1331"]],"ENGC2401":[["ENGC2400"],["ENGC2202"]],"ENGC2400":[["ENGC1400"],["ENGC1202"]],"COMP431":[["COMP311","COMP232"],["COMP311","ENCS331"],["COMP311","COMP2321"],["COMP311","COMP242"],["COMP311","COMP2321"],["COMP311","COMP2421"]],"CSEC1310":[],"CSEC1320":[["CSEC1310"]],"CSEC2320":[["COMP233"]],"CSEC2350":[["CSEC2320"]],"CSEC3300":[["موافقة دائرة علم الحاسوب","90 ساعات معتمدة"]],"CSEC3310":[["CSEC1310","CSEC2350"]],"CSEC3340":[["CSEC1320"]],"CSEC3350":[["COMP431"]],"CSEC4200":[["CSEC4310"]],"CSEC4300":[["CSEC4200"]],"CSEC4310":[["COMP433"]],"CSEC4320":[["CSEC2350"]],"ENCS2340":[["COMP133"],["COMP142"],["COMP230"],["COMP132"],["COMP1331"]],"ENCS3320":[["COMP133"],["COMP230","60 ساعات معتمدة"],["COMP1331","60 ساعات معتمدة"]],"ENCS4130":[["ENCS3320"],["ENCS433"],["ENCS436"],["ENCS4330"]],"CSEC3360":[["COMP333"],["COMP3330"],["COMP3334"]],"CSEC4330":[["COMP334"],["COMP3340"]],"CSEC4340":[["CSEC3310"]],"CSEC4350":[["CSEC3350"],["ENCS4320"]],"CSEC4360":[["COMP431"]],"CSEC4370":[["CSEC3340"]],"CSEC4380":[["CSEC2350"]],"CSEC4390":[["CSEC3360","CSEC3310"]],"CSEC4391":[["ENCS2340"]],"CSEC4399":[["موافقة دائرة علم الحاسوب","90 ساعات معتمدة"]]},"prereqNames":{"COMP334":"تطبيقات وتقنيات الويب","COMP3340":"تطبيقات وتقنيات الويب","CSEC1320":"التثبت من الهوية والتحكم في الوصول","ENGC1000":"لغة انجليزية مستوى استدراكي / مكثف","ENGC1002":"لغة انجليزية مستوى استدراكي 2","ARAB135":"مهارات اللغة العربية 1","ARSK1310":"مهارات اللغة العربية التأسيسي","CSEC3350":"أمن نظم التشغيل","ENCS4320":"التشفير التطبيقي","CSEC1310":"مقدمه في الأمن السيبراني وأخلاقيات المهنة","CSEC2350":"التشفير","COMP133":"الحاسوب والبرمجة","COMP142":"الحاسوب والبرمجة","COMP230":"الحاسوب والبرمجة","COMP132":"مقدمة في علم الحاسوب","COMP1331":"الحاسوب والبرمجة","CSEC4310":"هندسة البرمجيات الآمنة","COMP433":"الهندسة البرمجية","ENGC1400":"لغة انجليزية مستوى متوسط مكثف 1","ENGC1202":"لغة انجليزية مستوى متوسط 2","ENGC2400":"لغة انجليزية مستوى متوسط مكثف 2","ENGC2202":"لغة انجليزية مستوى متوسط 4","ENGC2204":"لغة انجليزية مستوى متقدم 2","ENGC2401":"لغة انجليزية مستوى متقدم / مكثف","ENGC231":"مهارات لغوية انجليزية - أ","30 ساعات معتمدة":"","COMP1310":"مقدمه في الحاسوب وأخلاقيات الحوسبة","COMP131":"مقدمة في الحاسوب وأخلاقيات الحوسبة","MATH132":"التفاضل والتكامل والهندسة التحليلية 2","MATH141":"التفاضل والتكامل والهندسة التحليلية 1","MATH1411":"التفاضل والتكامل 1","MATH1412":"التفاضل والتكامل 1","MATH1310":"التفاضل والتكامل للهندسة 1","MATH1321":"التفاضل والتكامل 2","MATH1322":"التفاضل والتكامل 2","COMP231":"البرمجة المتقدمة","COMP2311":"البرمجة الشيئية","COMP2310":"البرمجة الشيئية","COMP242":"بنية المعلومات","COMP2321":"بنية المعلومات","COMP333":"إدارة قواعد البيانات","COMP3330":"إدارة قواعد البيانات","COMP3334":"مقدمة إلى أنظمة قواعد البيانات","COMP232":"بنية المعلومات","ENCS331":"تركيب البيانات والخوارزميات الهندسية","COMP2421":"بنية المعلومات والخوارزميات","COMP311":"مختبر نظام تشغيل لينوكس","COMP233":"الرياضيات المنفصلة","CSEC2320":"الرياضيات للأمن السيبراني","موافقة دائرة علم الحاسوب":"","90 ساعات معتمدة":"","COMP431":"نظم التشغيل","CSEC4200":"مقدمة مشروع التخرج","60 ساعات معتمدة":"","ENCS3320":"شبكات الحاسوب","ENCS433":"اتصالات وشبكات الحاسوب","ENCS436":"شبكات الحاسوب","ENCS4330":"تطبيقات الزمن الحقيقي والأنظمة المقحمة","CSEC3310":"أمن الشبكة","CSEC3340":"إدارة المخاطر الأمنية","CSEC3360":"أمن قواعد البيانات","ENCS2340":"أنظمة رقمية"}};
+const DEFAULT_HOURS = 3;
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const norm = s => (s||"")
+  .replace(/[\u064B-\u0652\u0640]/g,"")
+  .replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+  .replace(/\s+/g," ").trim().toLowerCase();
+
+/* ================= course dictionary ================= */
+const names = {};
+DATA.planCourses.forEach(p => names[p.code] = p.name);
+Object.entries(DATA.prereqNames).forEach(([k,v]) => { if (v && !names[k]) names[k] = v; });
+
+const hoursOf = {};
+Object.entries(DATA.hours).forEach(([k,v]) => hoursOf[k] = v.h);
+if (hoursOf["ENGC1000"] == null) hoursOf["ENGC1000"] = 0;
+
+const planIndex = {};
+DATA.planCourses.forEach((p,i) => planIndex[p.code] = i);
+const groupOf = {}, groupOrder = {};
+DATA.groups.forEach((g,gi) => g.courses.forEach(c => {
+  if (groupOf[c] == null) { groupOf[c] = g.name; groupOrder[c] = gi; }
+}));
+
+let allCodes = new Set([...DATA.planCourses.map(p=>p.code), ...Object.keys(names)]);
+[...allCodes].forEach(c => { if (!/^[A-Z]/.test(c)) allCodes.delete(c); });
+allCodes = [...allCodes];
+
+const prefixOf = c => (c.match(/^[A-Z]+/)||[""])[0];
+const digitsOf = c => (c.match(/\d+/)||["0"])[0];
+const strip0 = d => d.replace(/0+$/,"") || "0";
+
+/* merge equivalent codes: same prefix + same normalized name + same digits up to trailing zeros */
+const parent = {};
+allCodes.forEach(c => parent[c] = c);
+function find(x){ while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+allCodes.forEach((a,i) => allCodes.slice(i+1).forEach(b => {
+  if (prefixOf(a) !== prefixOf(b)) return;
+  if (!names[a] || !names[b] || norm(names[a]) !== norm(names[b])) return;
+  if (strip0(digitsOf(a)) !== strip0(digitsOf(b))) return;
+  const ra = find(a), rb = find(b);
+  if (ra !== rb) parent[rb] = ra;
+}));
+const members = {};
+allCodes.forEach(c => { const r = find(c); (members[r] = members[r] || []).push(c); });
+const entityOfCode = {}, aliasesOf = {};
+Object.values(members).forEach(list => {
+  const best = list.find(c => planIndex[c] != null) || list.find(c => hoursOf[c] != null) || list[0];
+  aliasesOf[best] = list.slice().sort();
+  list.forEach(c => entityOfCode[c] = best);
+});
+const entityName = e => names[e] || "";
+/* عرف ترقيم المساقات في بيرزيت: الخانة الثانية من الرقم هي عدد الساعات (مثل MATH1322 = 3) */
+const codeHours = c => { const d = digitsOf(c); return d.length >= 2 ? +d[1] : DEFAULT_HOURS; };
+const entityHours = e => {
+  for (const a of aliasesOf[e]) if (hoursOf[a] != null) return hoursOf[a];
+  return codeHours(e);
+};
+const hoursFor = e => { const h = entityHours(e); return h == null ? DEFAULT_HOURS : h; };
+const entityAliases = e => aliasesOf[e].filter(a => a !== e);
+
+/* ================= state ================= */
+const LSKEY = "bzu-csec-planner-v1";
+let state = { taken: [], specials: {} };
+try { const raw = localStorage.getItem(LSKEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch(e) {}
+const save = () => { try { localStorage.setItem(LSKEY, JSON.stringify(state)); } catch(e) {} };
+let takenSet = new Set(state.taken);
+
+const isTaken = code => takenSet.has(entityOfCode[code]);
+
+function takenHours(){
+  let total = 0;
+  takenSet.forEach(e => total += hoursFor(e));
+  return total;
+}
+
+/* ================= plan groups progress ================= */
+function groupHours(){
+  /* returns { perGroup: [hours...], free: hours } */
+  const perGroup = DATA.groups.map(() => 0);
+  takenSet.forEach(e => {
+    const gi = groupOrder[e];
+    if (gi != null) perGroup[gi] += hoursFor(e);
+  });
+  return perGroup;
+}
+const isElectiveGroup = gi => {
+  const n = DATA.groups[gi].name || "";
+  return n.includes("إختياري") || n.includes("حرة");
+};
+
+/* ================= item status ================= */
+function itemStatus(item, ctx){
+  const mHours = item.match(/^(\d+)\s*ساعات معتمدة$/);
+  if (mHours) {
+    const need = +mHours[1];
+    const have = ctx.hours;
+    const auto = have >= need;
+    const manual = !!state.specials[item];
+    return { key:item, ok: auto || manual, auto, manual, label:"ساعات معتمدة", sub:`لديك ${have} من ${need}`, special:true };
+  }
+  if (!/^[A-Z]/.test(item)) {
+    const manual = !!state.specials[item];
+    return { key:item, ok: manual, label:item, sub:"شرط يدوي", special:true };
+  }
+  const e = entityOfCode[item];
+  return { key:item, ok: takenSet.has(e), label:item, name: names[item] || "", entity:e };
+}
+
+/* ================= evaluation ================= */
+function evaluateCourse(code, ctx){
+  const raw = DATA.prereqs[code] || [];
+  const groups = raw.map(g => {
+    const items = g.map(it => itemStatus(it, ctx));
+    /* داخل المجموعة: كل الشروط مطلوبة (و) · بين المجموعات: مجموعة واحدة تكفي (أو) */
+    return { items, ok: items.every(x => x.ok) };
+  });
+  const seen = new Set();
+  const uniq = groups.filter(g => {
+    const k = g.items.map(x => x.key).sort().join("|");
+    if (seen.has(k)) return false; seen.add(k); return true;
+  });
+  const taken = isTaken(code);
+  const available = uniq.length === 0 || uniq.some(g => g.ok);
+  const gi = groupOrder[code];
+  const notNeeded = !taken && gi != null && isElectiveGroup(gi) && ctx.groupDone[gi];
+  return { code, taken, available, notNeeded, groups: uniq };
+}
+
+/* ================= render: results ================= */
+let currentFilter = "available";
+const listEl = $("#courseList");
+
+function groupChip(code){
+  const g = groupOf[code];
+  return g ? `<span class="group-chip">${g}</span>` : "";
+}
+
+function missingOf(ev){
+  let best = null;
+  ev.groups.forEach(g => {
+    if (g.ok) return;
+    const miss = g.items.filter(x => !x.ok);
+    if (!best || miss.length < best.length) best = miss;
+  });
+  return best || [];
+}
+
+let openDetailCodes = new Set();
+function detailsHtml(ev){
+  if (!ev.groups.length) return "";
+  const rows = ev.groups.map((g,i) => {
+    const items = g.items.map(x => {
+      const sub = x.special && x.sub ? ` <span class="mini">(${x.sub})</span>` : (x.name ? ` <span class="mini">${x.name}</span>` : "");
+      return `<span class="pitem ${x.ok?'y':'n'}">${x.ok?'✓':'✗'} ${x.key}${sub}</span>`;
+    }).join('<span class="or"> و </span>');
+    return `<div class="pgroup ${g.ok?'ok':'no'}"><span class="gtag">مجموعة ${i+1} ${g.ok?'✓':'✗'}</span>${items}</div>`;
+  }).join("");
+  return `<details class="more" ${openDetailCodes.has(ev.code)?"open":""}><summary>المتطلبات (${ev.groups.length} ${ev.groups.length===1?'مجموعة':'مجموعات'})</summary><div class="pgroups">${rows}</div></details>`;
+}
+
+function cardHtml(ev, ctx){
+  const c = ev.code;
+  const h = entityHours(c);
+  const hTxt = h == null ? "" : `<span class="hours">${h} ساعات</span>`;
+  const st = ev.taken ? "taken" : ev.notNeeded ? "notneeded" : (ev.available ? "available" : "blocked");
+  const badge = ev.taken ? `<span class="badge b-taken">أنجزتها</span>`
+    : ev.notNeeded ? `<span class="badge b-notneeded">لا تحتاجها</span>`
+    : ev.available ? `<span class="badge b-available">متاح الآن</span>`
+    : `<span class="badge b-blocked">متوقف</span>`;
+  let sub;
+  if (ev.taken) sub = `<span class="prereq-line">محسوب ضمن مساقاتك المنجزة</span>`;
+  else if (ev.notNeeded) {
+    const gi = groupOrder[c];
+    const req = DATA.groups[gi].required;
+    sub = `<span class="prereq-line">أكملت ساعات المجموعة (أنهيت ${Math.min(ctx.groupHours[gi], req)} من ${req} ساعة) فلا حاجة لتسجيلها</span>`;
+  }
+  else if (!ev.groups.length) sub = `<span class="prereq-line">لا متطلبات سابقة</span>`;
+  else if (ev.available) sub = "";
+  else {
+    const miss = missingOf(ev);
+    sub = `<span class="prereq-line">ينقصك: ${miss.map(x => `<span class="no">${x.key}${x.name? " - "+x.name : ""}</span>`).join(" <span class='sep'>و</span> ")}${ev.groups.length>1? ` <span class="sep">·</span> أو مجموعة بديلة` : ""}</span>`;
+  }
+  return `<article class="course ${st}">
+    <div class="course-head">
+      <div class="course-title">
+        <span class="code">${c}</span><span class="name">${entityName(c)}</span>
+      </div>
+      <div class="course-side">${hTxt}${badge}</div>
+    </div>
+    <div class="course-sub">${groupChip(c)}${sub}</div>
+    ${detailsHtml(ev)}
+  </article>`;
+}
+
+function makeCtx(){
+  const perGroup = groupHours();
+  const groupDone = DATA.groups.map((g,gi) => g.required != null && perGroup[gi] >= g.required);
+  return { hours: takenHours(), groupHours: perGroup, groupDone };
+}
+
+function renderResults(){
+  const q = norm($("#search").value);
+  const gf = $("#groupFilter").value;
+  const ctx = makeCtx();
+  openDetailCodes = new Set([...listEl.querySelectorAll("details.more[open]")].map(d => {
+    const card = d.closest(".course");
+    return card ? card.querySelector(".code").textContent : "";
+  }).filter(Boolean));
+  const rows = DATA.planCourses.map(p => {
+    const ev = evaluateCourse(p.code, ctx);
+    return { ev, order: planIndex[p.code] };
+  }).filter(({ev}) => {
+    if (q && !norm(ev.code + " " + entityName(ev.code) + " " + entityAliases(ev.code).join(" ")).includes(q)) return false;
+    if (gf !== "all" && (groupOf[ev.code] || "") !== gf) return false;
+    if (currentFilter === "available" && !(ev.available && !ev.taken && !ev.notNeeded)) return false;
+    if (currentFilter === "blocked" && !(!ev.available && !ev.taken && !ev.notNeeded)) return false;
+    if (currentFilter === "notneeded" && !ev.notNeeded) return false;
+    if (currentFilter === "taken" && !ev.taken) return false;
+    return true;
+  });
+  rows.sort((a,b) => {
+    const rank = e => e.taken ? 3 : e.notNeeded ? 2 : (e.available ? 0 : 1);
+    const ra = rank(a.ev), rb = rank(b.ev);
+    if (ra !== rb) return ra - rb;
+    if (ra === 1) {
+      const ma = missingOf(a.ev).length, mb = missingOf(b.ev).length;
+      if (ma !== mb) return ma - mb;
+    }
+    return a.order - b.order;
+  });
+  listEl.innerHTML = rows.length ? rows.map(r => cardHtml(r.ev, ctx)).join("") : `<div class="empty">لا توجد مساقات مطابقة.</div>`;
+  updateStats(ctx);
+}
+
+function updateStats(ctx){
+  const evs = DATA.planCourses.map(p => evaluateCourse(p.code, ctx));
+  const avail = evs.filter(e => e.available && !e.taken && !e.notNeeded).length;
+  const blocked = evs.filter(e => !e.available && !e.taken && !e.notNeeded).length;
+  const notNeeded = evs.filter(e => e.notNeeded).length;
+  const taken = evs.filter(e => e.taken).length;
+  const total = takenHours();
+  $("#stAvail").textContent = avail;
+  $("#stBlocked").textContent = blocked;
+  $("#stNotNeeded").textContent = notNeeded;
+  $("#stTaken").textContent = taken;
+  $("#stHours").textContent = total;
+  const planTotal = DATA.groups.reduce((s,g) => s + (g.required || 0), 0);
+  $("#progressBar").style.width = (planTotal ? Math.min(100, total / planTotal * 100) : 0).toFixed(1) + "%";
+  document.querySelectorAll("#filterChips .chip").forEach(ch => {
+    const f = ch.dataset.filter;
+    const n = f === "available" ? avail : f === "blocked" ? blocked : f === "notneeded" ? notNeeded : f === "taken" ? taken : evs.length;
+    ch.querySelector(".cnt").textContent = n;
+  });
+}
+
+/* ================= render: taken checklist ================= */
+function renderTaken(){
+  const q = norm($("#searchTaken").value);
+  const html = [];
+
+  const prevEl = $("#takenSections");
+  const hadRender = prevEl.childElementCount > 0;
+  const openKeys = new Set([...prevEl.querySelectorAll("details.sec[open]")].map(d => d.dataset.key));
+  const isOpen = key => hadRender ? openKeys.has(key) : (key === "4" || key === "specials");
+
+  const perGroup = groupHours();
+
+  DATA.groups.forEach((g,gi) => {
+    const ents = [];
+    g.courses.forEach(c => {
+      const e = entityOfCode[c];
+      if (!e || ents.includes(e)) return;
+      if (groupOrder[c] !== gi) return;
+      ents.push(e);
+    });
+    if (!ents.length) return;
+    const items = ents.filter(e => !q || norm(e + " " + entityName(e) + " " + entityAliases(e).join(" ")).includes(q));
+    if (!items.length) return;
+    const doneH = perGroup[gi];
+    const reqH = g.required;
+    const done = reqH != null && doneH >= reqH;
+    const shownH = reqH != null ? Math.min(doneH, reqH) : doneH;
+    html.push(`<details class="sec" data-key="${gi}" ${isOpen(String(gi))?"open":""}>
+      <summary>${g.name}<span class="hrs ${done?'done':''}" title="أنهيت ${doneH} ساعة">${reqH!=null ? `أنهيت ${shownH} من ${reqH} ساعة` : `${doneH} ساعة`} ${done?"✓":""}</span><span class="arrow">▸</span></summary>
+      <div class="items">${items.map(e => itemRow(e)).join("")}</div>
+    </details>`);
+  });
+
+  const specials = new Set();
+  DATA.planCourses.forEach(p => (DATA.prereqs[p.code]||[]).forEach(g => g.forEach(it => { if (!/^[A-Z]/.test(it)) specials.add(it); })));
+  if (specials.size) {
+    const ctx = { hours: takenHours() };
+    html.push(`<details class="sec" data-key="specials" ${isOpen("specials")?"open":""}>
+      <summary>شروط أخرى<span class="arrow">▸</span></summary>
+      <div class="items">${[...specials].map(s => {
+        const st = itemStatus(s, ctx);
+        return `<div class="cond-row"><span>${s} ${st.sub?`<small style="color:var(--muted)">· ${st.sub}</small>`:""}</span>
+          <span style="display:flex;gap:8px;align-items:center">
+            <span class="st ${st.ok?'y':'n'}">${st.ok?'محقق':'غير محقق'}</span>
+            <label><input type="checkbox" data-special="${s}" ${state.specials[s]?"checked":""}> تحقق يدوي</label>
+          </span></div>`;
+      }).join("")}</div>
+    </details>`);
+  }
+  prevEl.innerHTML = html.join("");
+}
+
+function itemRow(e){
+  const h = entityHours(e);
+  return `<label class="item">
+    <input type="checkbox" data-entity="${e}" ${takenSet.has(e)?"checked":""}>
+    <span class="ic">${e}</span>
+    <span class="in">${entityName(e)}</span>
+    ${h!=null?`<span class="hh">${h} س</span>`:""}
+  </label>`;
+}
+
+/* ================= events ================= */
+$("#filterChips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  currentFilter = b.dataset.filter;
+  document.querySelectorAll("#filterChips .chip").forEach(c => c.classList.toggle("active", c === b));
+  renderResults();
+});
+$("#search").addEventListener("input", renderResults);
+$("#groupFilter").addEventListener("change", renderResults);
+$("#searchTaken").addEventListener("input", renderTaken);
+let clearArmed = false, clearTimer = null;
+$("#clearAll").addEventListener("click", () => {
+  const btn = $("#clearAll");
+  if (!clearArmed) {
+    clearArmed = true;
+    btn.textContent = "تأكيد المسح؟";
+    btn.classList.add("danger");
+    clearTimer = setTimeout(() => { clearArmed = false; btn.textContent = "مسح الحفظ"; btn.classList.remove("danger"); }, 3000);
+    return;
+  }
+  clearTimeout(clearTimer);
+  clearArmed = false;
+  btn.textContent = "مسح الحفظ";
+  btn.classList.remove("danger");
+  takenSet.clear(); state.taken = []; state.specials = {}; save(); renderAll();
+});
+$("#takenSections").addEventListener("change", e => {
+  const t = e.target;
+  if (t.matches("input[data-entity]")) {
+    const en = t.dataset.entity;
+    if (t.checked) takenSet.add(en); else takenSet.delete(en);
+    state.taken = [...takenSet]; save(); renderAll();
+  } else if (t.matches("input[data-special]")) {
+    state.specials[t.dataset.special] = t.checked; save(); renderAll();
+  }
+});
+
+function renderGroupFilter(){
+  const sel = $("#groupFilter");
+  const opts = ["<option value='all'>كل المجموعات</option>"];
+  const seen = new Set();
+  DATA.groups.forEach(g => { if (g.name && g.courses.length && !seen.has(g.name)) { seen.add(g.name); opts.push(`<option value="${g.name}">${g.name}</option>`); } });
+  sel.innerHTML = opts.join("");
+}
+
+function renderAll(){ renderResults(); renderTaken(); }
+
+/* ================= theme ================= */
+const THEME_KEY = "bzu-planner-theme";
+let theme = null;
+try { theme = localStorage.getItem(THEME_KEY); } catch(e) {}
+if (!theme) theme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+function applyTheme(t){
+  theme = t;
+  document.documentElement.dataset.theme = t;
+  $("#themeToggle").textContent = t === "dark" ? "الوضع الفاتح" : "الوضع الغامق";
+}
+applyTheme(theme);
+$("#themeToggle").addEventListener("click", () => {
+  applyTheme(theme === "dark" ? "light" : "dark");
+  try { localStorage.setItem(THEME_KEY, theme); } catch(e) {}
+});
+
+/* ================= about dialog ================= */
+const aboutDlg = $("#aboutDialog");
+$("#aboutBtn").addEventListener("click", () => aboutDlg.showModal());
+$("#aboutClose").addEventListener("click", () => aboutDlg.close());
+aboutDlg.addEventListener("click", e => { if (e.target === aboutDlg) aboutDlg.close(); });
+const fmtDate = iso => { const p = String(iso).split("-"); return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : iso; };
+$("#metaUpdated").textContent = DATA.updated ? fmtDate(DATA.updated) : "غير معروف";
+
+renderGroupFilter();
+renderAll();
+</script>
+</body>
+</html>
